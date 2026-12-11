@@ -1,0 +1,32 @@
+<Project>
+
+  <!-- Central package management: every version is set here and nowhere else. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <!-- This sample is an application built on released packages, exactly as a customer's would be: the kernel at one version, each add-on at its own release. Raised by hand
+         (and by the nightly workflow, which overrides them with builds of the main branches). -->
+    <EolentKernelVersion Condition="'$(EolentKernelVersion)' == ''">0.2.0-alpha.7</EolentKernelVersion>
+    <EolentPartiesVersion Condition="'$(EolentPartiesVersion)' == ''">0.2.0-alpha.7</EolentPartiesVersion>
+    <EolentInvoicingVersion Condition="'$(EolentInvoicingVersion)' == ''">0.2.0-alpha.6</EolentInvoicingVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="Eolent.Audit" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Identity" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Kernel.AspNetCore" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Kernel.Data" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Kernel.Data.PostgreSql" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Kernel.Testing" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Localization" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Tenants" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Parties" Version="$(EolentPartiesVersion)" />
+    <PackageVersion Include="Eolent.Invoicing" Version="$(EolentInvoicingVersion)" />
+  </ItemGroup>
+
+  <!-- Transitive pin: the kernel's dependencies ask for Microsoft.Bcl.Cryptography >= 10.0.2, which has a known high severity vulnerability (GHSA-jhxf-6qff-p2jg), fixed in 10.0.16. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

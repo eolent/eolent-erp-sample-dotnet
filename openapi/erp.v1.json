@@ -15290,6 +15290,16 @@
                 }
               }
             }
+          },
+          "410": {
+            "description": "The printable invoice of a print link, as an HTML page with a strict Content-Security-Policy. The link is the only credential; it is consumed by the first request, and a repeat, an expired or an unknown link is 410.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -21758,13 +21768,6 @@
                           "updatedAt": {
                             "type": "string",
                             "format": "date-time"
-                          },
-                          "administrator": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "default": null
                           }
                         },
                         "required": [
@@ -21921,13 +21924,6 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
-                    },
-                    "administrator": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "default": null
                     }
                   },
                   "required": [
@@ -22037,13 +22033,6 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
-                    },
-                    "administrator": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "default": null
                     }
                   },
                   "required": [
@@ -22223,13 +22212,6 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
-                    },
-                    "administrator": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "default": null
                     }
                   },
                   "required": [
@@ -22379,13 +22361,6 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
-                    },
-                    "administrator": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "default": null
                     }
                   },
                   "required": [
@@ -22515,13 +22490,6 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
-                    },
-                    "administrator": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "default": null
                     }
                   },
                   "required": [

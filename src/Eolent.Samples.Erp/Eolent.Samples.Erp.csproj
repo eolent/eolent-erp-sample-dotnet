@@ -6,19 +6,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Eolent.Audit\Eolent.Audit\Eolent.Audit.csproj" />
-    <ProjectReference Include="..\..\..\src\Eolent.Invoicing\Eolent.Invoicing\Eolent.Invoicing.csproj" />
-    <ProjectReference Include="..\..\..\src\Eolent.Kernel.AspNetCore\Eolent.Kernel.AspNetCore.csproj" />
-    <ProjectReference Include="..\..\..\src\Eolent.Kernel.Data.PostgreSql\Eolent.Kernel.Data.PostgreSql.csproj" />
-    <ProjectReference Include="..\..\..\src\Eolent.Kernel.Data\Eolent.Kernel.Data.csproj" />
-    <ProjectReference Include="..\..\..\src\Eolent.Kernel.Testing\Eolent.Kernel.Testing.csproj" />
-    <ProjectReference Include="..\..\..\src\Eolent.Localization\Eolent.Localization\Eolent.Localization.csproj" />
-    <ProjectReference Include="..\..\..\src\Eolent.Identity\Eolent.Identity\Eolent.Identity.csproj" />
-    <ProjectReference Include="..\..\..\src\Eolent.Tenants\Eolent.Tenants\Eolent.Tenants.csproj" />
-    <ProjectReference Include="..\..\..\src\Eolent.Parties\Eolent.Parties\Eolent.Parties.csproj" />
+    <PackageReference Include="Eolent.Audit" />
+    <PackageReference Include="Eolent.Invoicing" />
+    <PackageReference Include="Eolent.Kernel.AspNetCore" />
+    <PackageReference Include="Eolent.Kernel.Data.PostgreSql" />
+    <PackageReference Include="Eolent.Kernel.Data" />
+    <PackageReference Include="Eolent.Kernel.Testing" />
+    <PackageReference Include="Eolent.Localization" />
+    <PackageReference Include="Eolent.Identity" />
+    <PackageReference Include="Eolent.Tenants" />
+    <PackageReference Include="Eolent.Parties" />
   </ItemGroup>
 
 </Project>

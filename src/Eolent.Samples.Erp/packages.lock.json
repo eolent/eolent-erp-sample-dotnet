@@ -50,20 +50,21 @@
       },
       "Eolent.Invoicing": {
         "type": "Direct",
-        "requested": "[0.2.0-alpha.6, )",
-        "resolved": "0.2.0-alpha.6",
-        "contentHash": "gmzVwY9KiX/pb+wIBGeM643GU0R96TU5kZ9BsyFGWfsiIGnWhW9ItelfSsRTrOlde/ViOPVhspJz9m0OkHELGQ==",
+        "requested": "[0.2.0-alpha.7, )",
+        "resolved": "0.2.0-alpha.7",
+        "contentHash": "H5YFCsiBXuf8jNwawxshUmTsaZoZoPmGBmS7eulXb3bUNisZKdNaP2nba3XWNNRGKKq4252oMrcXJ9hGGDmDxA==",
         "dependencies": {
-          "Eolent.Invoicing.Api": "0.2.0-alpha.6",
-          "Eolent.Invoicing.Application": "0.2.0-alpha.6",
-          "Eolent.Invoicing.Contracts": "0.2.0-alpha.6",
-          "Eolent.Invoicing.Domain": "0.2.0-alpha.6",
-          "Eolent.Invoicing.Infrastructure": "0.2.0-alpha.6",
-          "Eolent.Kernel": "0.2.0-alpha.6",
-          "Eolent.Kernel.AspNetCore": "0.2.0-alpha.6",
-          "Eolent.Kernel.Data": "0.2.0-alpha.6",
-          "Eolent.Kernel.Validation": "0.2.0-alpha.6",
-          "Eolent.Parties.Contracts": "0.2.0-alpha.6"
+          "Eolent.Invoicing.Api": "0.2.0-alpha.7",
+          "Eolent.Invoicing.Application": "0.2.0-alpha.7",
+          "Eolent.Invoicing.Contracts": "0.2.0-alpha.7",
+          "Eolent.Invoicing.Domain": "0.2.0-alpha.7",
+          "Eolent.Invoicing.Infrastructure": "0.2.0-alpha.7",
+          "Eolent.Kernel": "0.2.0-alpha.7",
+          "Eolent.Kernel.AspNetCore": "0.2.0-alpha.7",
+          "Eolent.Kernel.Data": "0.2.0-alpha.7",
+          "Eolent.Kernel.Validation": "0.2.0-alpha.7",
+          "Eolent.Parties.Contracts": "0.2.0-alpha.7",
+          "Microsoft.Bcl.Cryptography": "10.0.16"
         }
       },
       "Eolent.Kernel.AspNetCore": {
@@ -357,56 +358,57 @@
       },
       "Eolent.Invoicing.Api": {
         "type": "Transitive",
-        "resolved": "0.2.0-alpha.6",
-        "contentHash": "yED/Irh4njw9dgYzy8gGh6zHuv86C2E6h9sGrSjZED1CY03YgB3WFHCJamYZHwRUqG5UFbaQ/VgkvlCVMNGn7A==",
+        "resolved": "0.2.0-alpha.7",
+        "contentHash": "Kmj/Kf9UPv5WquY6skebPxL0U6MO3HXV0dyX4xm39JaG40w5+vapd52vql8vL+Cc7ym4E9NRV7d7MSOz6I4EKg==",
         "dependencies": {
-          "Eolent.Invoicing.Application": "0.2.0-alpha.6",
-          "Eolent.Invoicing.Contracts": "0.2.0-alpha.6",
-          "Eolent.Invoicing.Infrastructure": "0.2.0-alpha.6",
-          "Eolent.Kernel": "0.2.0-alpha.6",
-          "Eolent.Kernel.AspNetCore": "0.2.0-alpha.6",
-          "Eolent.Kernel.Data": "0.2.0-alpha.6",
-          "Eolent.Kernel.Validation": "0.2.0-alpha.6",
-          "Eolent.Parties.Contracts": "0.2.0-alpha.6"
+          "Eolent.Invoicing.Application": "0.2.0-alpha.7",
+          "Eolent.Invoicing.Contracts": "0.2.0-alpha.7",
+          "Eolent.Invoicing.Infrastructure": "0.2.0-alpha.7",
+          "Eolent.Kernel": "0.2.0-alpha.7",
+          "Eolent.Kernel.AspNetCore": "0.2.0-alpha.7",
+          "Eolent.Kernel.Data": "0.2.0-alpha.7",
+          "Eolent.Kernel.Validation": "0.2.0-alpha.7",
+          "Eolent.Parties.Contracts": "0.2.0-alpha.7",
+          "Microsoft.Bcl.Cryptography": "10.0.16"
         }
       },
       "Eolent.Invoicing.Application": {
         "type": "Transitive",
-        "resolved": "0.2.0-alpha.6",
-        "contentHash": "fHlqZ/5lZ9SjQ9fsj52IjS35xqmMnZDe0o4F4SjHYlGiAK/r/wcuvMc3W1geVQLMx3gxWED4MRbOEkzOhpc5ig==",
+        "resolved": "0.2.0-alpha.7",
+        "contentHash": "NYbianwdliByFXZZnz2nySQtczFh1gNjlsaJlTdjdraVWZtBrsk7Cv+wnDMAKf0SE/orsz5cfMKpe2Bacww6oA==",
         "dependencies": {
-          "Eolent.Invoicing.Contracts": "0.2.0-alpha.6",
-          "Eolent.Invoicing.Domain": "0.2.0-alpha.6",
-          "Eolent.Kernel": "0.2.0-alpha.6",
-          "Eolent.Kernel.Validation": "0.2.0-alpha.6",
-          "Eolent.Parties.Contracts": "0.2.0-alpha.6"
+          "Eolent.Invoicing.Contracts": "0.2.0-alpha.7",
+          "Eolent.Invoicing.Domain": "0.2.0-alpha.7",
+          "Eolent.Kernel": "0.2.0-alpha.7",
+          "Eolent.Kernel.Validation": "0.2.0-alpha.7",
+          "Eolent.Parties.Contracts": "0.2.0-alpha.7"
         }
       },
       "Eolent.Invoicing.Contracts": {
         "type": "Transitive",
-        "resolved": "0.2.0-alpha.6",
-        "contentHash": "vf1iphTrw/crLz+9Sa4WMqyZAlQhfh8cPzfr8QpcDOC7/uQG6iC7lRbGPxxTLR720qQmmCK6WjxIolk4g/JFXg=="
+        "resolved": "0.2.0-alpha.7",
+        "contentHash": "tMx3cNkz3Ir9/OoOP5bZ3xKim8iD8BWGmvyBXdWZZBEj03jB92KBVcMyMa4/RcAjpg+TR19DqriKd9i05tAX1Q=="
       },
       "Eolent.Invoicing.Domain": {
         "type": "Transitive",
-        "resolved": "0.2.0-alpha.6",
-        "contentHash": "GBWgQI99kbkfVzUDtcT0QlDTCVT1xDdHxDauLrGQm1itmvzO3gxJvUon3jwJ9j1+OiDW/PQjiU/pDIGiN4Q12Q==",
+        "resolved": "0.2.0-alpha.7",
+        "contentHash": "bh0w8nx7ee14G17kwcXUkKNiC0jAXaAPJt8HMdHftNdFk432kl3ojFQETIKMeNS6QV6vouWc3t3mNRb5uCPe4Q==",
         "dependencies": {
-          "Eolent.Kernel": "0.2.0-alpha.6"
+          "Eolent.Kernel": "0.2.0-alpha.7"
         }
       },
       "Eolent.Invoicing.Infrastructure": {
         "type": "Transitive",
-        "resolved": "0.2.0-alpha.6",
-        "contentHash": "NrJTvbkrod7KW0OjXV0itvRrN9HD1yxraCivcPrOEUPBRp0vYnHhmUJMXEaxKQ1N+6oJKGAXLA/P1HtVLNagiQ==",
+        "resolved": "0.2.0-alpha.7",
+        "contentHash": "egB6aQj3jVFDJQ3Ds3CZvPlGIIezf3DLdO7JyUm6zHonKzUk63jBlzeBX4yJbx2fKJbRyxIsQdPQsnbA9ahuoA==",
         "dependencies": {
-          "Eolent.Invoicing.Application": "0.2.0-alpha.6",
-          "Eolent.Invoicing.Contracts": "0.2.0-alpha.6",
-          "Eolent.Invoicing.Domain": "0.2.0-alpha.6",
-          "Eolent.Kernel": "0.2.0-alpha.6",
-          "Eolent.Kernel.Data": "0.2.0-alpha.6",
-          "Eolent.Kernel.Validation": "0.2.0-alpha.6",
-          "Eolent.Parties.Contracts": "0.2.0-alpha.6"
+          "Eolent.Invoicing.Application": "0.2.0-alpha.7",
+          "Eolent.Invoicing.Contracts": "0.2.0-alpha.7",
+          "Eolent.Invoicing.Domain": "0.2.0-alpha.7",
+          "Eolent.Kernel": "0.2.0-alpha.7",
+          "Eolent.Kernel.Data": "0.2.0-alpha.7",
+          "Eolent.Kernel.Validation": "0.2.0-alpha.7",
+          "Eolent.Parties.Contracts": "0.2.0-alpha.7"
         }
       },
       "Eolent.Kernel": {

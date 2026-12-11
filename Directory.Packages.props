@@ -8,7 +8,7 @@
          (and by the nightly workflow, which overrides them with builds of the main branches). -->
     <EolentKernelVersion Condition="'$(EolentKernelVersion)' == ''">0.2.0-alpha.7</EolentKernelVersion>
     <EolentPartiesVersion Condition="'$(EolentPartiesVersion)' == ''">0.2.0-alpha.7</EolentPartiesVersion>
-    <EolentInvoicingVersion Condition="'$(EolentInvoicingVersion)' == ''">0.2.0-alpha.6</EolentInvoicingVersion>
+    <EolentInvoicingVersion Condition="'$(EolentInvoicingVersion)' == ''">0.2.0-alpha.7</EolentInvoicingVersion>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build --no-restore -c Release
+      - name: The manifest operations of the modules match their code
+        run: dotnet run --no-build -c Release --project src/Eolent.Samples.Erp -- --manifests=check
+
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore --locked-mode
+      - name: Whitespace and usings
+        run: dotnet format whitespace Eolent.ErpSample.sln --no-restore --verify-no-changes
+      - name: Code style and naming
+        run: dotnet format style Eolent.ErpSample.sln --no-restore --verify-no-changes
+
+  licences:
+    name: licences
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore
+      - run: dotnet restore --locked-mode
+      - name: Check dependency licences against ADR 0005
+        run: >
+          dotnet nuget-license
+          -i Eolent.ErpSample.sln
+          -t
+          -a allowed-licenses.json
+          -mapping license-url-mappings.json
+          -override license-overrides.json
+          -ignore license-ignored-packages.json
+          -o Table
+
+  # The sales-invoicing host (Parties and Invoicing from their released packages): it starts on a real PostgreSQL and its OpenAPI description equals the golden file,
+  # which eolent-erp-sample-react generates its types from (and the end-to-end tests of that repository run against this host).
+  host:
+    name: host (Parties and Invoicing on PostgreSQL)
+    runs-on: ubuntu-latest
+    env:
+      SAMPLE: src/Eolent.Samples.Erp
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: eolent_erp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: dotnet restore --locked-mode
+      - run: dotnet build --no-restore -c Release ${{ env.SAMPLE }}
+      - name: Start the host
+        run: |
+          EOLENT_SAMPLE_CONNECTION="Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=eolent_erp" \
+          EOLENT_SAMPLE_CREATE_SCHEMA=1 \
+          EOLENT_SAMPLE_TOKENS_FILE="$RUNNER_TEMP/erp-tokens.env" \
+          Parties__TombstoneSecret="ci-secret-of-this-run-only" \
+          ASPNETCORE_URLS=http://localhost:8080 \
+          nohup dotnet run --no-build -c Release --project ${{ env.SAMPLE }} > "$RUNNER_TEMP/erp.log" 2>&1 &
+          pid=$!
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://localhost:8080/openapi/v1.json; then exit 0; fi
+            if ! kill -0 "$pid" 2>/dev/null; then echo "The host exited while starting"; cat "$RUNNER_TEMP/erp.log"; exit 1; fi
+            sleep 1
+          done
+          echo "The host did not answer within 60 seconds"; cat "$RUNNER_TEMP/erp.log"; exit 1
+      - name: The OpenAPI description matches the golden file
+        run: EOLENT_BASE_URL=http://localhost:8080 node scripts/openapi-golden.mjs check
+      - name: The host operator of the fixtures reads its access within a tenant and lists the tenants
+        run: EOLENT_BASE_URL=http://localhost:8080 EOLENT_SAMPLE_TOKENS_FILE="$RUNNER_TEMP/erp-tokens.env" node scripts/check-host-operator.mjs
+      - name: The host's log
+        if: failure()
+        run: cat "$RUNNER_TEMP/erp.log"

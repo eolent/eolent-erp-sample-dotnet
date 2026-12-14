@@ -1,24 +1,31 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Eolent.Approvals.Api;
 using Eolent.Audit.Api;
 using Eolent.Identity.Api;
 using Eolent.Identity.Application;
 using Eolent.Invoicing.Api;
+using Eolent.Jobs.Api;
 using Eolent.Kernel.AspNetCore;
 using Eolent.Kernel.Authorization;
 using Eolent.Kernel.Data;
 using Eolent.Kernel.Data.PostgreSql;
+using Eolent.Kernel.Http;
+using Eolent.Kernel.Jobs;
 using Eolent.Kernel.Modules;
-using Eolent.Kernel.Settings;
+using Eolent.Kernel.Outbox;
 using Eolent.Kernel.Testing;
 using Eolent.Localization.Api;
+using Eolent.Mail.Api;
 using Eolent.Parties.Api;
 using Eolent.Samples.Erp;
+using Eolent.Settings.Api;
 using Eolent.Tenants.Api;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 
 // The sales-invoicing host of the frontend kit: tenancy, permissions, Parties, Invoicing, audit, localization and the OpenAPI description. It is the backend that the screens of @eolent/parties and
@@ -26,6 +33,8 @@ using Microsoft.Extensions.Logging;
 // Development: the identity module's seed and its pass-through issuer are refused in Production.
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, EnvironmentName = SampleEnvironment.Name });
 builder.Configuration.AddInMemoryCollection(Development.IdentitySettings());
+// The mail relay is a local mail catcher on a loopback address: outgoing addresses of that kind are refused unless an operator exempts them (hub ADR 0025). Only this development host does.
+builder.Configuration.AddInMemoryCollection(Development.OutgoingMailSettings(builder.Configuration));
 var issuer = new TestTokenIssuer();
 var connection = builder.Configuration["EOLENT_SAMPLE_CONNECTION"] ?? "Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=eolent_erp";
 // The installation secret of the legacy-key hashes (Parties:TombstoneSecret) has no default: set it in the environment (Parties__TombstoneSecret) or the host fails when a record with a legacy id is erased.
@@ -38,6 +47,11 @@ builder.Services.AddEolent(modules =>
     modules.AddModule(new LocalizationModule());
     modules.AddModule(new PartiesModule());
     modules.AddModule(new InvoicingModule());
+    // Purchase requests with approvals: Approvals needs identity, settings and jobs; the mail module is optional for it (hub ADR 0023), without it no e-mail is sent.
+    modules.AddModule(new SettingsModule());
+    modules.AddModule(new JobsModule());
+    modules.AddModule(new MailModule());
+    modules.AddModule(new ApprovalsModule());
 });
 builder.Services.AddEolentTenancy();
 builder.Services.AddEolentAuthorization();
@@ -46,12 +60,19 @@ builder.Services.AddEolentPermissionTenantSwitch();
 // The grants of the tenants' principals are the roles of the identity module; the host operator of the fixtures is not registered there, so its grants come from memory.
 builder.Services.AddScoped<IGrantStore>(provider => new Development.FixtureGrants(provider.GetRequiredService<IdentityGrantStore>(), Development.HostGrants()));
 builder.Services.AddSingleton<IFeatureOverrideStore, InMemoryFeatureOverrideStore>();
-builder.Services.AddSingleton<ISettingStore, InMemorySettingStore>();
 builder.Services.AddEolentSettings();
+builder.Services.AddEolentDataProtection(builder.Configuration);
+builder.Services.AddEolentOutgoingAddresses(builder.Configuration);
 builder.Services.AddEolentListQueries();
 builder.Services.AddEolentData<ErpContext>((_, options) => options.UseEolentPostgreSql(connection));
 builder.Services.AddEolentAudit();
 builder.Services.AddEolentOutbox();
+builder.Services.AddEolentJobs(options => options.PollInterval = TimeSpan.FromSeconds(2));
+// The purchase-request part: its flow, its table, the subscriber that follows the outcome, and the people and roles of the story (after the identity module's own seed).
+builder.Services.AddSingleton(Purchasing.Flow());
+builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IModuleModel, PurchasingModel>());
+builder.Services.AddScoped<IEventSubscriber, Purchasing.OutcomeSubscriber>();
+builder.Services.AddHostedService(provider => new PurchasingSeeder(provider));
 builder.Services.AddEolentTestAuthentication(issuer);
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173").AllowAnyHeader().AllowAnyMethod().WithExposedHeaders("ETag", "Location", "Retry-After")));
 
@@ -71,6 +92,10 @@ app.MapEolentTenants();
 app.MapEolentIdentity();
 app.MapEolentLocalization();
 app.MapEolentAudit();
+app.MapEolentSettings();
+app.MapEolentJobs();
+app.MapEolentApprovals();
+app.MapPurchasing();
 app.MapEolentParties();
 app.MapEolentInvoicing();
 app.MapEolentOpenApi(options => options.Title = "Eolent sales invoicing sample");

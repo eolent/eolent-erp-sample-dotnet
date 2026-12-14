@@ -6,9 +6,10 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <!-- This sample is an application built on released packages, exactly as a customer's would be: the kernel at one version, each add-on at its own release. Raised by hand
          (and by the nightly workflow, which overrides them with builds of the main branches). -->
-    <EolentKernelVersion Condition="'$(EolentKernelVersion)' == ''">0.2.0-alpha.7</EolentKernelVersion>
-    <EolentPartiesVersion Condition="'$(EolentPartiesVersion)' == ''">0.2.0-alpha.7</EolentPartiesVersion>
-    <EolentInvoicingVersion Condition="'$(EolentInvoicingVersion)' == ''">0.2.0-alpha.7</EolentInvoicingVersion>
+    <EolentKernelVersion Condition="'$(EolentKernelVersion)' == ''">0.2.0-alpha.9</EolentKernelVersion>
+    <EolentPartiesVersion Condition="'$(EolentPartiesVersion)' == ''">0.2.0-alpha.9</EolentPartiesVersion>
+    <EolentApprovalsVersion Condition="'$(EolentApprovalsVersion)' == ''">0.2.0-alpha.9</EolentApprovalsVersion>
+    <EolentInvoicingVersion Condition="'$(EolentInvoicingVersion)' == ''">0.2.0-alpha.8</EolentInvoicingVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,6 +21,11 @@
     <PackageVersion Include="Eolent.Kernel.Testing" Version="$(EolentKernelVersion)" />
     <PackageVersion Include="Eolent.Localization" Version="$(EolentKernelVersion)" />
     <PackageVersion Include="Eolent.Tenants" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Jobs" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Kernel.Http" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Mail" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Settings" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Approvals" Version="$(EolentApprovalsVersion)" />
     <PackageVersion Include="Eolent.Parties" Version="$(EolentPartiesVersion)" />
     <PackageVersion Include="Eolent.Invoicing" Version="$(EolentInvoicingVersion)" />
   </ItemGroup>

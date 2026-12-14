@@ -6,14 +6,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Eolent.Approvals" />
     <PackageReference Include="Eolent.Audit" />
     <PackageReference Include="Eolent.Invoicing" />
+    <PackageReference Include="Eolent.Jobs" />
     <PackageReference Include="Eolent.Kernel.AspNetCore" />
     <PackageReference Include="Eolent.Kernel.Data.PostgreSql" />
     <PackageReference Include="Eolent.Kernel.Data" />
+    <PackageReference Include="Eolent.Kernel.Http" />
     <PackageReference Include="Eolent.Kernel.Testing" />
     <PackageReference Include="Eolent.Localization" />
     <PackageReference Include="Eolent.Identity" />
+    <PackageReference Include="Eolent.Mail" />
+    <PackageReference Include="Eolent.Settings" />
     <PackageReference Include="Eolent.Tenants" />
     <PackageReference Include="Eolent.Parties" />
   </ItemGroup>

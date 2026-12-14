@@ -64,10 +64,16 @@ internal static class Development
     /// The settings of the identity module for this host: the test token issuer passes as it is (its <c>sub</c> is the principal id) and the fixture principals of the tenants are seeded. The user of tenant A administers
     /// it (every permission of the modules), the limited user of tenant A only reads invoices and the catalog, the user of tenant B administers the other tenant. The host principals are not seeded (see <see cref="HostGrants"/>).
     /// </summary>
-    public static IReadOnlyDictionary<string, string?> IdentitySettings() => IdentitySeedSettings.Build(
+    public static IReadOnlyDictionary<string, string?> IdentitySettings() => IdentitySeedSettings.Build([
         (ConformanceFixture.UserA, "user@alpha.example", true, []),
         (ConformanceFixture.UserB, "user@beta.example", true, []),
-        (ConformanceFixture.UserALimited, "limited@alpha.example", false, ["Invoicing.Invoices", "Invoicing.Invoices.Read", "Invoicing.Catalog", "Invoicing.Catalog.Read", "Parties.Companies", "Parties.Companies.Read"]));
+        (ConformanceFixture.UserALimited, "limited@alpha.example", false, ["Invoicing.Invoices", "Invoicing.Invoices.Read", "Invoicing.Catalog", "Invoicing.Catalog.Read", "Parties.Companies", "Parties.Companies.Read"]),
+        .. PurchasingPeople.Seed(),
+    ]);
+
+    /// <summary>The mail catcher of the sample (SMTP port 1025, host <c>EOLENT_SAMPLE_SMTP_HOST</c>, default 127.0.0.1) is exempt from the rule that refuses outgoing addresses on private networks.</summary>
+    public static IReadOnlyDictionary<string, string?> OutgoingMailSettings(Microsoft.Extensions.Configuration.IConfiguration configuration)
+        => new Dictionary<string, string?> { ["Eolent:OutgoingAddresses:Exempt:0"] = (configuration["EOLENT_SAMPLE_SMTP_HOST"] ?? "127.0.0.1") + ":1025" };
 
     /// <summary>Writes the tokens of the fixture principals as <c>NAME=token</c> lines when the environment asks for it.</summary>
     public static void WriteTokens(TestTokenIssuer issuer)
@@ -78,6 +84,6 @@ internal static class Development
             return;
         }
 
-        File.WriteAllLines(path, issuer.ConformanceTokens().Select(static pair => $"{pair.Key}={pair.Value}"));
+        File.WriteAllLines(path, issuer.ConformanceTokens().Concat(PurchasingPeople.Tokens(issuer)).Select(static pair => $"{pair.Key}={pair.Value}"));
     }
 }

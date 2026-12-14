@@ -3,8 +3,10 @@
   "isRoot": true,
   "tools": {
     "nuget-license": {
-      "version": "4.0.19",
-      "commands": ["nuget-license"],
+      "version": "4.0.20",
+      "commands": [
+        "nuget-license"
+      ],
       "rollForward": false
     }
   }

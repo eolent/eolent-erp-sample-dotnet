@@ -93,6 +93,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: eolent/eolent
+          ref: 39f35d208c9e2298610f104b50fe1a356ca1dd12
           path: hub
           sparse-checkout: conformance/mail-catcher
       - run: dotnet restore --locked-mode

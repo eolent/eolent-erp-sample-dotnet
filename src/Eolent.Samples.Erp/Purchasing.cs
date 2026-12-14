@@ -119,7 +119,7 @@ internal static class Purchasing
     }
 
     // A sample: every signed-in person of the tenant lists every request. A real module scopes the list (the requester's own, the approvers', or a permission).
-    private static async Task<IResult> ListAsync(EolentDbContext context, IApprovals? approvals, CancellationToken cancellationToken)
+    private static async Task<IResult> ListAsync(EolentDbContext context, CancellationToken cancellationToken)
     {
         var items = await context.Set<PurchaseRequest>().OrderByDescending(static x => x.CreatedAt).Take(200).ToListAsync(cancellationToken);
         return Results.Ok(items.Select(static x => View(x, null)));
@@ -145,16 +145,23 @@ internal static class Purchasing
 
     private static async Task<IResult> CreateAsync(NewPurchase body, EolentDbContext context, IUnitOfWork unit, ICallerAccessor callers, IApprovals? approvals, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(body.Title) || body.Amount <= 0)
+        if (string.IsNullOrWhiteSpace(body.Title) || body.Title.Trim().Length > 200 || body.Amount <= 0)
         {
-            throw new BadHttpRequestException("A title and a positive amount are needed.");
+            throw new BadHttpRequestException("A title of at most 200 characters and a positive amount are needed.");
+        }
+
+        // Two decimals, as the column has them: the amount the flow's skip rule sees is the amount that is saved.
+        var amount = Math.Round(body.Amount, 2, MidpointRounding.AwayFromZero);
+        if (amount <= 0)
+        {
+            throw new BadHttpRequestException("A title of at most 200 characters and a positive amount are needed.");
         }
 
         var item = new PurchaseRequest
         {
             Id = Guid.CreateVersion7(),
             Title = body.Title.Trim(),
-            Amount = body.Amount,
+            Amount = amount,
             RequestedBy = callers.Current!.Id,
             CreatedAt = DateTimeOffset.UtcNow,
         };
@@ -201,6 +208,12 @@ internal static class Purchasing
 
             var item = await context.Set<PurchaseRequest>().SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
             if (item is null)
+            {
+                return;
+            }
+
+            // Only a request that still waits takes an outcome: a stale or repeated event never overwrites a final state.
+            if (item.Status is not (PurchaseStatus.Submitted or PurchaseStatus.Pending))
             {
                 return;
             }

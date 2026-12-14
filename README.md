@@ -29,6 +29,8 @@ What it shows of the add-on, in [`Purchasing.cs`](src/Eolent.Samples.Erp/Purchas
 - **an optional dependency** (hub [ADR 0023](https://github.com/eolent/eolent/blob/main/docs/adr/0023-optional-module-dependencies.md)): `IApprovals` is asked for as an optional service, and without the module a request stays `submitted`;
 - **e-mail** through the kernel's mail module, to a local mail catcher in the sample.
 
+**Not for production:** the list of purchase requests is intentionally unscoped (every signed-in person of the tenant sees every request, with the requester's id); a real module scopes it to the requester's own and the approvers', or to a permission.
+
 The people are Ann (asks), Bob (the role Department head), Carol (Finance) and Erin (Director) in tenant Alpha, with test tokens named `ann`, `bob`, `carol` and `erin` in the tokens file. Approvals' own API (`/api/v1/approvals/inbox`, `.../requests/{id}/actions/decide`, `.../withdraw`) is what the screens of [`@eolent/approvals`](https://github.com/eolent/eolent-approvals-react) call.
 
 The host needs a mail catcher on SMTP port 1025 (`EOLENT_SAMPLE_SMTP_HOST` names another host). The hub's `conformance/mail-catcher/server.mjs --smtp-port 1025 --http-port 8097` is one, and shows what arrived at `GET /received`. Then `scripts/e2e-purchasing.sh` (it needs the tokens file) runs the whole story: submit, My approvals, the four-eyes refusal, approve in two steps, reject, withdraw, the e-mails, and a second tenant that sees none of it.

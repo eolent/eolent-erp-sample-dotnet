@@ -22,6 +22,7 @@ Directory.Packages.props  every package version, only here: the kernel (one vers
 3. Sign off every commit (`git commit -s`).
 4. After a change of an endpoint, a module version or a package version, start the host (see README) and run `node scripts/openapi-golden.mjs update`; commit the golden file with the change.
 5. Never commit secrets or personal data. Sample data uses invented names and the domains `example.com`, `*.example` and `*.test`.
+6. Before you build a new feature, check the hub's [list of planned commercial add-ons](https://github.com/eolent/eolent/blob/main/docs/free-and-commercial.md#planned-commercial-add-ons). A feature on it is not added to the open-source repositories; tell the person you work for instead (hub [ADR 0028](https://github.com/eolent/eolent/blob/main/docs/adr/0028-commercial-features-and-contributions.md)).
 
 ## Checks before proposing a change
 

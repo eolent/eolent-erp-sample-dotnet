@@ -7,9 +7,9 @@
     <!-- This sample is an application built on released packages, exactly as a customer's would be: the kernel at one version, each add-on at its own release. Raised by hand
          (and by the nightly workflow, which overrides them with builds of the main branches). -->
     <EolentKernelVersion Condition="'$(EolentKernelVersion)' == ''">0.2.0-alpha.13</EolentKernelVersion>
-    <EolentPartiesVersion Condition="'$(EolentPartiesVersion)' == ''">0.2.0-alpha.9</EolentPartiesVersion>
-    <EolentApprovalsVersion Condition="'$(EolentApprovalsVersion)' == ''">0.2.0-alpha.9</EolentApprovalsVersion>
-    <EolentInvoicingVersion Condition="'$(EolentInvoicingVersion)' == ''">0.2.0-alpha.8</EolentInvoicingVersion>
+    <EolentPartiesVersion Condition="'$(EolentPartiesVersion)' == ''">0.2.0-alpha.13</EolentPartiesVersion>
+    <EolentApprovalsVersion Condition="'$(EolentApprovalsVersion)' == ''">0.2.0-alpha.13</EolentApprovalsVersion>
+    <EolentInvoicingVersion Condition="'$(EolentInvoicingVersion)' == ''">0.2.0-alpha.13</EolentInvoicingVersion>
   </PropertyGroup>
 
   <ItemGroup>

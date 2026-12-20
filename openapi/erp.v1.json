@@ -121,11 +121,24 @@
         "tags": [
           "approvals"
         ],
-        "summary": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission).",
+        "summary": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission). Answers 422 when the delegation is not valid.",
         "x-eolent-tenancy": "tenantScoped",
         "security": [
           {
             "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A key chosen by the client for this request: a repeated request with the same key and body returns the original response, the same key with another body is refused with 422.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
           }
         ],
         "requestBody": {
@@ -177,7 +190,7 @@
         },
         "responses": {
           "201": {
-            "description": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission).",
+            "description": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission). Answers 422 when the delegation is not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -261,7 +274,17 @@
             }
           },
           "422": {
-            "description": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission).",
+            "description": "The Idempotency-Key was used with a different request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A request with the same Idempotency-Key is still being processed, or the service is unavailable; retry after the number of seconds in the Retry-After header.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1541,6 +1564,17 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A key chosen by the client for this request: a repeated request with the same key and body returns the original response, the same key with another body is refused with 422.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
           }
         ],
         "requestBody": {
@@ -1811,6 +1845,26 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "The Idempotency-Key was used with a different request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A request with the same Idempotency-Key is still being processed, or the service is unavailable; retry after the number of seconds in the Retry-After header.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -1835,6 +1889,17 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A key chosen by the client for this request: a repeated request with the same key and body returns the original response, the same key with another body is refused with 422.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
             }
           }
         ],
@@ -1884,6 +1949,26 @@
           },
           "409": {
             "description": "The requester takes a pending request back. Answers 409 when it is final.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was used with a different request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A request with the same Idempotency-Key is still being processed, or the service is unavailable; retry after the number of seconds in the Retry-After header.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6533,6 +6618,898 @@
         }
       }
     },
+    "/api/v1/departments": {
+      "get": {
+        "operationId": "identityDepartmentsList",
+        "tags": [
+          "identity"
+        ],
+        "summary": "The departments of the current tenant, newest first.",
+        "x-eolent-permission": "Identity.Departments.Read",
+        "x-eolent-tenancy": "tenantScoped",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-eolent-sortable": [
+          "createdAt"
+        ],
+        "x-eolent-filterable": [],
+        "x-eolent-searchable": false,
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeTotal",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The departments of the current tenant, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "isActive",
+                          "version",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "totalCount": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "default": null
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or fails validation, or a tenant is required.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the permission, the feature is off, or the tenant is suspended or does not match.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "identityDepartmentsCreate",
+        "tags": [
+          "identity"
+        ],
+        "summary": "Create a department. The name is unique in the tenant, in any case.",
+        "x-eolent-permission": "Identity.Departments.Create",
+        "x-eolent-tenancy": "tenantScoped",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A key chosen by the client for this request: a repeated request with the same key and body returns the original response, the same key with another body is refused with 422.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Create a department. The name is unique in the tenant, in any case.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "isActive",
+                    "version",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "The strong entity tag of the resource: its version in double quotes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or fails validation, or a tenant is required.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the permission, the feature is off, or the tenant is suspended or does not match.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Create a department. The name is unique in the tenant, in any case.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was used with a different request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A request with the same Idempotency-Key is still being processed, or the service is unavailable; retry after the number of seconds in the Retry-After header.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/departments/{departmentId}": {
+      "get": {
+        "operationId": "identityDepartmentsGet",
+        "tags": [
+          "identity"
+        ],
+        "summary": "One department of the current tenant.",
+        "x-eolent-permission": "Identity.Departments.Read",
+        "x-eolent-tenancy": "tenantScoped",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One department of the current tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "isActive",
+                    "version",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "The strong entity tag of the resource: its version in double quotes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or fails validation, or a tenant is required.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the permission, the feature is off, or the tenant is suspended or does not match.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist or is not visible to the caller.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "identityDepartmentsUpdate",
+        "tags": [
+          "identity"
+        ],
+        "summary": "Rename a department or switch it on or off (JSON Merge Patch). A department is never deleted.",
+        "x-eolent-permission": "Identity.Departments.Update",
+        "x-eolent-tenancy": "tenantScoped",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "The version of the resource this change is based on, as a strong entity tag: the ETag of the resource.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
+                  },
+                  "isActive": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "default": null
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
+                  },
+                  "isActive": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "default": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rename a department or switch it on or off (JSON Merge Patch). A department is never deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "isActive",
+                    "version",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "The strong entity tag of the resource: its version in double quotes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or fails validation, or a tenant is required.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the permission, the feature is off, or the tenant is suspended or does not match.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist or is not visible to the caller.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rename a department or switch it on or off (JSON Merge Patch). A department is never deleted.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "If-Match does not match the current version of the resource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required and missing.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/departments/{departmentId}/members": {
+      "get": {
+        "operationId": "identityDepartmentsMembersList",
+        "tags": [
+          "identity"
+        ],
+        "summary": "The users that belong to a department.",
+        "x-eolent-permission": "Identity.Departments.Read",
+        "x-eolent-tenancy": "tenantScoped",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The users that belong to a department.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "displayName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "email",
+                          "displayName"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or fails validation, or a tenant is required.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the permission, the feature is off, or the tenant is suspended or does not match.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist or is not visible to the caller.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/departments/{departmentId}/members/{userId}": {
+      "delete": {
+        "operationId": "identityDepartmentsMembersRemove",
+        "tags": [
+          "identity"
+        ],
+        "summary": "Take a user out of a department. A user that is not a member changes nothing.",
+        "x-eolent-permission": "Identity.Departments.Update",
+        "x-eolent-tenancy": "tenantScoped",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Take a user out of a department. A user that is not a member changes nothing."
+          },
+          "400": {
+            "description": "The request is malformed or fails validation, or a tenant is required.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the permission, the feature is off, or the tenant is suspended or does not match.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist or is not visible to the caller.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "identityDepartmentsMembersAdd",
+        "tags": [
+          "identity"
+        ],
+        "summary": "Make a user a member of a department. A user that is a member already is left as it is.",
+        "x-eolent-permission": "Identity.Departments.Update",
+        "x-eolent-tenancy": "tenantScoped",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Make a user a member of a department. A user that is a member already is left as it is."
+          },
+          "400": {
+            "description": "The request is malformed or fails validation, or a tenant is required.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the permission, the feature is off, or the tenant is suspended or does not match.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist or is not visible to the caller.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/group-mapping": {
       "get": {
         "operationId": "identityGroupMappingGet",
@@ -6597,9 +7574,7 @@
                           "group",
                           "role",
                           "scope",
-                          "holders",
-                          "tenantsWithoutRole",
-                          "lastSeenAt"
+                          "holders"
                         ]
                       }
                     },
@@ -6648,8 +7623,7 @@
                       },
                       "required": [
                         "claim",
-                        "count",
-                        "lastSeenAt"
+                        "count"
                       ]
                     },
                     "externalGrants": {
@@ -6691,8 +7665,7 @@
                           "verb",
                           "scope",
                           "grants",
-                          "answers",
-                          "lastAllowedAt"
+                          "answers"
                         ]
                       }
                     }
@@ -6703,8 +7676,7 @@
                     "rows",
                     "unmappedGroups",
                     "unmappedTruncated",
-                    "tokensWithoutGroups",
-                    "externalGrants"
+                    "tokensWithoutGroups"
                   ]
                 }
               }
@@ -7174,17 +8146,10 @@
                         "required": [
                           "id",
                           "job",
-                          "tenantId",
                           "scheduledAt",
                           "trigger",
-                          "startedBy",
                           "status",
-                          "attempt",
-                          "startedAt",
-                          "finishedAt",
-                          "nextAttemptAt",
-                          "error",
-                          "traceparent"
+                          "attempt"
                         ]
                       }
                     },
@@ -7361,17 +8326,10 @@
                   "required": [
                     "id",
                     "job",
-                    "tenantId",
                     "scheduledAt",
                     "trigger",
-                    "startedBy",
                     "status",
-                    "attempt",
-                    "startedAt",
-                    "finishedAt",
-                    "nextAttemptAt",
-                    "error",
-                    "traceparent"
+                    "attempt"
                   ]
                 }
               }
@@ -7486,8 +8444,7 @@
                             },
                             "required": [
                               "cron",
-                              "timeZone",
-                              "calendar"
+                              "timeZone"
                             ]
                           },
                           "nextOccurrenceAt": {
@@ -7506,11 +8463,7 @@
                         },
                         "required": [
                           "name",
-                          "displayName",
-                          "description",
                           "tenancy",
-                          "schedule",
-                          "nextOccurrenceAt",
                           "paused",
                           "canBeStarted"
                         ]
@@ -7625,8 +8578,7 @@
                       },
                       "required": [
                         "cron",
-                        "timeZone",
-                        "calendar"
+                        "timeZone"
                       ]
                     },
                     "nextOccurrenceAt": {
@@ -7645,11 +8597,7 @@
                   },
                   "required": [
                     "name",
-                    "displayName",
-                    "description",
                     "tenancy",
-                    "schedule",
-                    "nextOccurrenceAt",
                     "paused",
                     "canBeStarted"
                   ]
@@ -7771,8 +8719,7 @@
                       },
                       "required": [
                         "cron",
-                        "timeZone",
-                        "calendar"
+                        "timeZone"
                       ]
                     },
                     "nextOccurrenceAt": {
@@ -7791,11 +8738,7 @@
                   },
                   "required": [
                     "name",
-                    "displayName",
-                    "description",
                     "tenancy",
-                    "schedule",
-                    "nextOccurrenceAt",
                     "paused",
                     "canBeStarted"
                   ]
@@ -7964,17 +8907,10 @@
                   "required": [
                     "id",
                     "job",
-                    "tenantId",
                     "scheduledAt",
                     "trigger",
-                    "startedBy",
                     "status",
-                    "attempt",
-                    "startedAt",
-                    "finishedAt",
-                    "nextAttemptAt",
-                    "error",
-                    "traceparent"
+                    "attempt"
                   ]
                 }
               }
@@ -8085,9 +9021,7 @@
                           "name",
                           "valueType",
                           "scope",
-                          "value",
-                          "isSet",
-                          "updatedAt"
+                          "isSet"
                         ]
                       }
                     },
@@ -8255,9 +9189,7 @@
                     "name",
                     "valueType",
                     "scope",
-                    "value",
-                    "isSet",
-                    "updatedAt"
+                    "isSet"
                   ]
                 }
               }
@@ -8377,9 +9309,7 @@
                     "name",
                     "valueType",
                     "scope",
-                    "value",
-                    "isSet",
-                    "updatedAt"
+                    "isSet"
                   ]
                 }
               }
@@ -14436,17 +15366,10 @@
                         "required": [
                           "id",
                           "job",
-                          "tenantId",
                           "scheduledAt",
                           "trigger",
-                          "startedBy",
                           "status",
-                          "attempt",
-                          "startedAt",
-                          "finishedAt",
-                          "nextAttemptAt",
-                          "error",
-                          "traceparent"
+                          "attempt"
                         ]
                       }
                     },
@@ -14623,17 +15546,10 @@
                   "required": [
                     "id",
                     "job",
-                    "tenantId",
                     "scheduledAt",
                     "trigger",
-                    "startedBy",
                     "status",
-                    "attempt",
-                    "startedAt",
-                    "finishedAt",
-                    "nextAttemptAt",
-                    "error",
-                    "traceparent"
+                    "attempt"
                   ]
                 }
               }
@@ -14748,8 +15664,7 @@
                             },
                             "required": [
                               "cron",
-                              "timeZone",
-                              "calendar"
+                              "timeZone"
                             ]
                           },
                           "nextOccurrenceAt": {
@@ -14768,11 +15683,7 @@
                         },
                         "required": [
                           "name",
-                          "displayName",
-                          "description",
                           "tenancy",
-                          "schedule",
-                          "nextOccurrenceAt",
                           "paused",
                           "canBeStarted"
                         ]
@@ -14897,8 +15808,7 @@
                       },
                       "required": [
                         "cron",
-                        "timeZone",
-                        "calendar"
+                        "timeZone"
                       ]
                     },
                     "nextOccurrenceAt": {
@@ -14917,11 +15827,7 @@
                   },
                   "required": [
                     "name",
-                    "displayName",
-                    "description",
                     "tenancy",
-                    "schedule",
-                    "nextOccurrenceAt",
                     "paused",
                     "canBeStarted"
                   ]
@@ -15043,8 +15949,7 @@
                       },
                       "required": [
                         "cron",
-                        "timeZone",
-                        "calendar"
+                        "timeZone"
                       ]
                     },
                     "nextOccurrenceAt": {
@@ -15063,11 +15968,7 @@
                   },
                   "required": [
                     "name",
-                    "displayName",
-                    "description",
                     "tenancy",
-                    "schedule",
-                    "nextOccurrenceAt",
                     "paused",
                     "canBeStarted"
                   ]
@@ -15247,17 +16148,10 @@
                   "required": [
                     "id",
                     "job",
-                    "tenantId",
                     "scheduledAt",
                     "trigger",
-                    "startedBy",
                     "status",
-                    "attempt",
-                    "startedAt",
-                    "finishedAt",
-                    "nextAttemptAt",
-                    "error",
-                    "traceparent"
+                    "attempt"
                   ]
                 }
               }
@@ -15419,6 +16313,87 @@
         "responses": {
           "200": {
             "description": "What the current caller may do in the current tenant: the permissions and the features."
+          },
+          "400": {
+            "description": "The request is malformed or fails validation, or a tenant is required.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the permission, the feature is off, or the tenant is suspended or does not match.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/departments": {
+      "get": {
+        "operationId": "identityMeDepartmentsList",
+        "tags": [
+          "identity"
+        ],
+        "summary": "The active departments of the caller.",
+        "x-eolent-tenancy": "tenantScoped",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The active departments of the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
           },
           "400": {
             "description": "The request is malformed or fails validation, or a tenant is required.",
@@ -25913,9 +26888,7 @@
                           "name",
                           "valueType",
                           "scope",
-                          "value",
-                          "isSet",
-                          "updatedAt"
+                          "isSet"
                         ]
                       }
                     },
@@ -26093,9 +27066,7 @@
                     "name",
                     "valueType",
                     "scope",
-                    "value",
-                    "isSet",
-                    "updatedAt"
+                    "isSet"
                   ]
                 }
               }
@@ -26215,9 +27186,7 @@
                     "name",
                     "valueType",
                     "scope",
-                    "value",
-                    "isSet",
-                    "updatedAt"
+                    "isSet"
                   ]
                 }
               }
@@ -29206,7 +30175,7 @@
         "tags": [
           "identity"
         ],
-        "summary": "The users of the current tenant, newest first; filter[status]=invited, active or disabled; q searches e-mail address and display name.",
+        "summary": "The users of the current tenant, newest first; filter[status]=invited, active or disabled; filter[awaitingMove]=true lists the users still bound to the former issuer while a change of identity provider is under way; q searches e-mail address and display name.",
         "x-eolent-permission": "Identity.Users.Read",
         "x-eolent-tenancy": "tenantScoped",
         "security": [
@@ -29218,7 +30187,8 @@
           "createdAt"
         ],
         "x-eolent-filterable": [
-          "status"
+          "status",
+          "awaitingMove"
         ],
         "x-eolent-searchable": true,
         "parameters": [
@@ -29264,7 +30234,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The users of the current tenant, newest first; filter[status]=invited, active or disabled; q searches e-mail address and display name.",
+            "description": "The users of the current tenant, newest first; filter[status]=invited, active or disabled; filter[awaitingMove]=true lists the users still bound to the former issuer while a change of identity provider is under way; q searches e-mail address and display name.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29318,6 +30288,9 @@
                           "updatedAt": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "awaitingMove": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -29330,7 +30303,8 @@
                           "lastSeenAt",
                           "version",
                           "createdAt",
-                          "updatedAt"
+                          "updatedAt",
+                          "awaitingMove"
                         ]
                       }
                     },
@@ -29501,6 +30475,9 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "awaitingMove": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -29513,7 +30490,8 @@
                     "lastSeenAt",
                     "version",
                     "createdAt",
-                    "updatedAt"
+                    "updatedAt",
+                    "awaitingMove"
                   ]
                 }
               }
@@ -29655,6 +30633,9 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "awaitingMove": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -29667,7 +30648,8 @@
                     "lastSeenAt",
                     "version",
                     "createdAt",
-                    "updatedAt"
+                    "updatedAt",
+                    "awaitingMove"
                   ]
                 }
               }
@@ -29837,6 +30819,9 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "awaitingMove": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -29849,7 +30834,8 @@
                     "lastSeenAt",
                     "version",
                     "createdAt",
-                    "updatedAt"
+                    "updatedAt",
+                    "awaitingMove"
                   ]
                 }
               }
@@ -30001,6 +30987,9 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "awaitingMove": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -30013,7 +31002,8 @@
                     "lastSeenAt",
                     "version",
                     "createdAt",
-                    "updatedAt"
+                    "updatedAt",
+                    "awaitingMove"
                   ]
                 }
               }
@@ -30145,6 +31135,9 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "awaitingMove": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -30157,7 +31150,8 @@
                     "lastSeenAt",
                     "version",
                     "createdAt",
-                    "updatedAt"
+                    "updatedAt",
+                    "awaitingMove"
                   ]
                 }
               }
@@ -30203,6 +31197,183 @@
           },
           "404": {
             "description": "The resource does not exist or is not visible to the caller.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/actions/reset-sign-in": {
+      "post": {
+        "operationId": "identityUsersResetSignIn",
+        "tags": [
+          "identity"
+        ],
+        "summary": "Take a user's issuer and subject away and invite the user again, with the same id and roles; the person accepts the invitation by a verified address as anybody does. An optional new email address (a tenant administrator only) hands the person to whoever controls it. The caller must hold every permission the user's roles give. Refused with 409 Identity.Users.ResetSelf for oneself, Identity.Users.ResetDisabled for a disabled user, Identity.Roles.LastAdministrator for the last active administrator and Identity.Users.EmailTaken for an address another user has.",
+        "x-eolent-permission": "Identity.Users.ResetSignIn",
+        "x-eolent-tenancy": "tenantScoped",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Take a user's issuer and subject away and invite the user again, with the same id and roles; the person accepts the invitation by a verified address as anybody does. An optional new email address (a tenant administrator only) hands the person to whoever controls it. The caller must hold every permission the user's roles give. Refused with 409 Identity.Users.ResetSelf for oneself, Identity.Users.ResetDisabled for a disabled user, Identity.Roles.LastAdministrator for the last active administrator and Identity.Users.EmailTaken for an address another user has.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "roleIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "lastSeenAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "awaitingMove": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "displayName",
+                    "status",
+                    "source",
+                    "roleIds",
+                    "lastSeenAt",
+                    "version",
+                    "createdAt",
+                    "updatedAt",
+                    "awaitingMove"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "The strong entity tag of the resource: its version in double quotes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or fails validation, or a tenant is required.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the permission, the feature is off, or the tenant is suspended or does not match.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist or is not visible to the caller.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Take a user's issuer and subject away and invite the user again, with the same id and roles; the person accepts the invitation by a verified address as anybody does. An optional new email address (a tenant administrator only) hands the person to whoever controls it. The caller must hold every permission the user's roles give. Refused with 409 Identity.Users.ResetSelf for oneself, Identity.Users.ResetDisabled for a disabled user, Identity.Roles.LastAdministrator for the last active administrator and Identity.Users.EmailTaken for an address another user has.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -30374,6 +31545,9 @@
                     "updatedAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "awaitingMove": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -30386,7 +31560,8 @@
                     "lastSeenAt",
                     "version",
                     "createdAt",
-                    "updatedAt"
+                    "updatedAt",
+                    "awaitingMove"
                   ]
                 }
               }

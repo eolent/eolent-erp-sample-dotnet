@@ -42,7 +42,7 @@ The host needs a mail catcher on SMTP port 1025 (`EOLENT_SAMPLE_SMTP_HOST` names
 - the host operator of the fixtures can act within a tenant and list the tenants;
 - the purchase-request story above, end to end, against a mail catcher.
 
-Versions of the kernel and of each add-on are set in `Directory.Packages.props` (Invoicing is released at `0.2.0-alpha.8`, the rest at `0.2.0-alpha.9`). The history of the sample from before it moved here (it began as `samples/erp` of eolent-dotnet) is kept.
+Versions of the kernel and of each add-on are set in `Directory.Packages.props` (kernel and all add-ons at `0.2.0-alpha.15`). The history of the sample from before it moved here (it began as `samples/erp` of eolent-dotnet) is kept.
 
 ## Licence
 

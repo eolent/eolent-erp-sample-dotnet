@@ -274,7 +274,7 @@
             }
           },
           "422": {
-            "description": "The Idempotency-Key was used with a different request.",
+            "description": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission). Answers 422 when the delegation is not valid. Also answered when the Idempotency-Key was used with a different request.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1265,7 +1265,7 @@
             }
           },
           "422": {
-            "description": "The Idempotency-Key was used with a different request.",
+            "description": "Start an approval request for a record. Answers 409 when the record already has a pending request of the flow and 422 when a step has nobody to decide. Also answered when the Idempotency-Key was used with a different request.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -23458,7 +23458,7 @@
         "tags": [
           "identity"
         ],
-        "summary": "The roles of the current tenant, newest first, with their permissions.",
+        "summary": "The roles of the current tenant, newest first, with their permissions; the built-in Everyone role (isEveryone, read-only, held by every active user) is the last item.",
         "x-eolent-permission": "Identity.Roles.Read",
         "x-eolent-tenancy": "tenantScoped",
         "security": [
@@ -23507,7 +23507,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The roles of the current tenant, newest first, with their permissions.",
+            "description": "The roles of the current tenant, newest first, with their permissions; the built-in Everyone role (isEveryone, read-only, held by every active user) is the last item.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23534,6 +23534,9 @@
                           "isAdministrator": {
                             "type": "boolean"
                           },
+                          "isEveryone": {
+                            "type": "boolean"
+                          },
                           "permissions": {
                             "type": "array",
                             "items": {
@@ -23557,6 +23560,7 @@
                           "name",
                           "description",
                           "isAdministrator",
+                          "isEveryone",
                           "permissions",
                           "version",
                           "createdAt",
@@ -23693,6 +23697,9 @@
                     "isAdministrator": {
                       "type": "boolean"
                     },
+                    "isEveryone": {
+                      "type": "boolean"
+                    },
                     "permissions": {
                       "type": "array",
                       "items": {
@@ -23716,6 +23723,7 @@
                     "name",
                     "description",
                     "isAdministrator",
+                    "isEveryone",
                     "permissions",
                     "version",
                     "createdAt",
@@ -23792,7 +23800,7 @@
         "tags": [
           "identity"
         ],
-        "summary": "Delete a role nobody holds. The administrator role cannot be deleted.",
+        "summary": "Delete a role nobody holds. The administrator role and the Everyone role cannot be deleted.",
         "x-eolent-permission": "Identity.Roles.Delete",
         "x-eolent-tenancy": "tenantScoped",
         "security": [
@@ -23812,7 +23820,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Delete a role nobody holds. The administrator role cannot be deleted."
+            "description": "Delete a role nobody holds. The administrator role and the Everyone role cannot be deleted."
           },
           "400": {
             "description": "The request is malformed or fails validation, or a tenant is required.",
@@ -23903,6 +23911,9 @@
                     "isAdministrator": {
                       "type": "boolean"
                     },
+                    "isEveryone": {
+                      "type": "boolean"
+                    },
                     "permissions": {
                       "type": "array",
                       "items": {
@@ -23926,6 +23937,7 @@
                     "name",
                     "description",
                     "isAdministrator",
+                    "isEveryone",
                     "permissions",
                     "version",
                     "createdAt",
@@ -23990,7 +24002,7 @@
         "tags": [
           "identity"
         ],
-        "summary": "Rename a role or change its description (JSON Merge Patch). The administrator role cannot be changed.",
+        "summary": "Rename a role or change its description (JSON Merge Patch). The administrator role and the Everyone role cannot be changed.",
         "x-eolent-permission": "Identity.Roles.Update",
         "x-eolent-tenancy": "tenantScoped",
         "security": [
@@ -24062,7 +24074,7 @@
         },
         "responses": {
           "200": {
-            "description": "Rename a role or change its description (JSON Merge Patch). The administrator role cannot be changed.",
+            "description": "Rename a role or change its description (JSON Merge Patch). The administrator role and the Everyone role cannot be changed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24082,6 +24094,9 @@
                       ]
                     },
                     "isAdministrator": {
+                      "type": "boolean"
+                    },
+                    "isEveryone": {
                       "type": "boolean"
                     },
                     "permissions": {
@@ -24107,6 +24122,7 @@
                     "name",
                     "description",
                     "isAdministrator",
+                    "isEveryone",
                     "permissions",
                     "version",
                     "createdAt",
@@ -24256,6 +24272,9 @@
                     "isAdministrator": {
                       "type": "boolean"
                     },
+                    "isEveryone": {
+                      "type": "boolean"
+                    },
                     "permissions": {
                       "type": "array",
                       "items": {
@@ -24279,6 +24298,7 @@
                     "name",
                     "description",
                     "isAdministrator",
+                    "isEveryone",
                     "permissions",
                     "version",
                     "createdAt",
@@ -31214,7 +31234,7 @@
         "tags": [
           "identity"
         ],
-        "summary": "Take a user's issuer and subject away and invite the user again, with the same id and roles; the person accepts the invitation by a verified address as anybody does. An optional new email address (a tenant administrator only) hands the person to whoever controls it. The caller must hold every permission the user's roles give. Refused with 409 Identity.Users.ResetSelf for oneself, Identity.Users.ResetDisabled for a disabled user, Identity.Roles.LastAdministrator for the last active administrator and Identity.Users.EmailTaken for an address another user has.",
+        "summary": "Take a user's issuer and subject away and invite the user again, with the same id and roles; the person accepts the invitation by a verified address as anybody does. An optional new email address hands the person to whoever controls it and needs the permission Identity.Users.ResetSignIn.NewAddress, which the tenant administrator role holds. The caller must hold every permission the user's roles give. Refused with 409 Identity.Users.ResetSelf for oneself, Identity.Users.ResetDisabled for a disabled user, Identity.Roles.LastAdministrator for the last active administrator and Identity.Users.EmailTaken for an address another user has.",
         "x-eolent-permission": "Identity.Users.ResetSignIn",
         "x-eolent-tenancy": "tenantScoped",
         "security": [
@@ -31253,7 +31273,7 @@
         },
         "responses": {
           "200": {
-            "description": "Take a user's issuer and subject away and invite the user again, with the same id and roles; the person accepts the invitation by a verified address as anybody does. An optional new email address (a tenant administrator only) hands the person to whoever controls it. The caller must hold every permission the user's roles give. Refused with 409 Identity.Users.ResetSelf for oneself, Identity.Users.ResetDisabled for a disabled user, Identity.Roles.LastAdministrator for the last active administrator and Identity.Users.EmailTaken for an address another user has.",
+            "description": "Take a user's issuer and subject away and invite the user again, with the same id and roles; the person accepts the invitation by a verified address as anybody does. An optional new email address hands the person to whoever controls it and needs the permission Identity.Users.ResetSignIn.NewAddress, which the tenant administrator role holds. The caller must hold every permission the user's roles give. Refused with 409 Identity.Users.ResetSelf for oneself, Identity.Users.ResetDisabled for a disabled user, Identity.Roles.LastAdministrator for the last active administrator and Identity.Users.EmailTaken for an address another user has.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31373,7 +31393,7 @@
             }
           },
           "409": {
-            "description": "Take a user's issuer and subject away and invite the user again, with the same id and roles; the person accepts the invitation by a verified address as anybody does. An optional new email address (a tenant administrator only) hands the person to whoever controls it. The caller must hold every permission the user's roles give. Refused with 409 Identity.Users.ResetSelf for oneself, Identity.Users.ResetDisabled for a disabled user, Identity.Roles.LastAdministrator for the last active administrator and Identity.Users.EmailTaken for an address another user has.",
+            "description": "Take a user's issuer and subject away and invite the user again, with the same id and roles; the person accepts the invitation by a verified address as anybody does. An optional new email address hands the person to whoever controls it and needs the permission Identity.Users.ResetSignIn.NewAddress, which the tenant administrator role holds. The caller must hold every permission the user's roles give. Refused with 409 Identity.Users.ResetSelf for oneself, Identity.Users.ResetDisabled for a disabled user, Identity.Roles.LastAdministrator for the last active administrator and Identity.Users.EmailTaken for an address another user has.",
             "content": {
               "application/problem+json": {
                 "schema": {

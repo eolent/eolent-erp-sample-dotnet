@@ -10,6 +10,7 @@
     <EolentPartiesVersion Condition="'$(EolentPartiesVersion)' == ''">0.2.0-alpha.15</EolentPartiesVersion>
     <EolentApprovalsVersion Condition="'$(EolentApprovalsVersion)' == ''">0.2.0-alpha.15</EolentApprovalsVersion>
     <EolentInvoicingVersion Condition="'$(EolentInvoicingVersion)' == ''">0.2.0-alpha.15</EolentInvoicingVersion>
+    <EolentCrmVersion Condition="'$(EolentCrmVersion)' == ''">0.2.0-alpha.15</EolentCrmVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,9 +26,11 @@
     <PackageVersion Include="Eolent.Kernel.Http" Version="$(EolentKernelVersion)" />
     <PackageVersion Include="Eolent.Mail" Version="$(EolentKernelVersion)" />
     <PackageVersion Include="Eolent.Settings" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Files" Version="$(EolentKernelVersion)" />
     <PackageVersion Include="Eolent.Approvals" Version="$(EolentApprovalsVersion)" />
     <PackageVersion Include="Eolent.Parties" Version="$(EolentPartiesVersion)" />
     <PackageVersion Include="Eolent.Invoicing" Version="$(EolentInvoicingVersion)" />
+    <PackageVersion Include="Eolent.Crm" Version="$(EolentCrmVersion)" />
   </ItemGroup>
 
   <!-- Transitive pin: the kernel's dependencies ask for Microsoft.Bcl.Cryptography >= 10.0.2, which has a known high severity vulnerability (GHSA-jhxf-6qff-p2jg), fixed in 10.0.16. -->

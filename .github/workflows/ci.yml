@@ -61,11 +61,11 @@ jobs:
           -ignore license-ignored-packages.json
           -o Table
 
-  # The sales-invoicing and purchase-request host (Parties, Invoicing and Approvals from their released packages): it starts on a real PostgreSQL and its OpenAPI description equals the golden file,
+  # The sales-invoicing and purchase-request host (Parties, Invoicing, Approvals and the CRM from their released packages): it starts on a real PostgreSQL and its OpenAPI description equals the golden file,
   # which eolent-erp-sample-react generates its types from (and the end-to-end tests of that repository run against this host). The purchase-request story (submit, approve, reject, withdraw and the
   # e-mails) runs against a mail catcher, the one of the hub's conformance suite.
   host:
-    name: host (Parties, Invoicing and Approvals on PostgreSQL)
+    name: host (Parties, Invoicing, Approvals and CRM on PostgreSQL)
     runs-on: ubuntu-latest
     env:
       SAMPLE: src/Eolent.Samples.Erp
@@ -124,6 +124,8 @@ jobs:
         run: EOLENT_BASE_URL=http://localhost:8080 EOLENT_SAMPLE_TOKENS_FILE="$RUNNER_TEMP/erp-tokens.env" node scripts/check-host-operator.mjs
       - name: The purchase-request story, with its e-mails
         run: BASE=http://localhost:8080 EOLENT_SAMPLE_TOKENS_FILE="$RUNNER_TEMP/erp-tokens.env" scripts/e2e-purchasing.sh
+      - name: The sales story, from a lead to the invoice of a won deal
+        run: BASE=http://localhost:8080 EOLENT_SAMPLE_TOKENS_FILE="$RUNNER_TEMP/erp-tokens.env" scripts/e2e-crm.sh
       - name: The host's log
         if: failure()
         run: cat "$RUNNER_TEMP/erp.log"

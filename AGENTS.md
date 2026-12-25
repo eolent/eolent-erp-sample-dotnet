@@ -4,14 +4,14 @@ Guidance for AI coding agents (and humans) working in this repository.
 
 ## What this repository is
 
-A sample application on the released Eolent packages: the ERP host with Parties, Invoicing and the purchase-request flow of Approvals (`src/Eolent.Samples.Erp`). It is the backend of `eolent-erp-sample-react`. It is an application, not a package: nothing here is published, and it must use only what a customer's application could use (released NuGet packages, no project references to the kernel or the add-ons).
+A sample application on the released Eolent packages: the ERP host with Parties, Invoicing, the CRM and the purchase-request flow of Approvals (`src/Eolent.Samples.Erp`). It is the backend of `eolent-erp-sample-react`. It is an application, not a package: nothing here is published, and it must use only what a customer's application could use (released NuGet packages, no project references to the kernel or the add-ons).
 
 ## Layout
 
 ```
-src/Eolent.Samples.Erp/   the host (Program.cs, Development.cs with the fixture grants, ErpContext.cs, ManifestTool.cs; Purchasing.cs the purchase request, its flow, endpoints and outcome subscriber; PurchasingSetup.cs its people, roles and mail settings)
+src/Eolent.Samples.Erp/   the host (Program.cs, Development.cs with the fixture grants, ErpContext.cs, ManifestTool.cs; Purchasing.cs the purchase request, its flow, endpoints and outcome subscriber; PurchasingSetup.cs its people, roles and mail settings; Sales.cs the subscriber that makes the draft invoice of a won deal; SalesSeeder.cs the seller, leads and deals of the story)
 openapi/erp.v1.json       golden copy of the host's OpenAPI description; eolent-erp-sample-react takes its copy from here
-scripts/                  openapi-golden.mjs (check|update), check-host-operator.mjs, e2e-purchasing.sh (the purchase-request story against a running host and a mail catcher)
+scripts/                  openapi-golden.mjs (check|update), check-host-operator.mjs, e2e-purchasing.sh (the purchase-request story against a running host and a mail catcher), e2e-crm.sh (lead, deal and invoice story against a running host)
 Directory.Packages.props  every package version, only here: the kernel (one version) and each add-on
 ```
 

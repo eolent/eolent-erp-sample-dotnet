@@ -1,8 +1,12 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Eolent.Approvals.Api;
 using Eolent.Audit.Api;
+using Eolent.Crm.Api;
+using Eolent.Files.Api;
+using Eolent.Files.Application;
 using Eolent.Identity.Api;
 using Eolent.Identity.Application;
 using Eolent.Invoicing.Api;
@@ -28,7 +32,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 
-// The sales-invoicing host of the frontend kit: tenancy, permissions, Parties, Invoicing, audit, localization and the OpenAPI description. It is the backend that the screens of @eolent/parties and
+// The sales-invoicing host of the frontend kit: tenancy, permissions, Parties, Invoicing, the CRM, audit, localization and the OpenAPI description. It is the backend that the screens of @eolent/parties and
 // @eolent/invoicing are generated against and tested with. Authentication is the test token issuer of the conformance fixtures: THIS SAMPLE IS NOT FOR PRODUCTION.
 // Development: the identity module's seed and its pass-through issuer are refused in Production.
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, EnvironmentName = SampleEnvironment.Name });
@@ -52,6 +56,9 @@ builder.Services.AddEolent(modules =>
     modules.AddModule(new JobsModule());
     modules.AddModule(new MailModule());
     modules.AddModule(new ApprovalsModule());
+    // The CRM: leads, deals and their timeline. It needs identity and Parties, uses jobs and mail when they are there, and keeps the bodies of logged e-mail in the files module (here a folder).
+    modules.AddModule(new FilesModule(new FilesOptions { Folder = builder.Configuration["EOLENT_SAMPLE_FILES"] ?? Path.Combine(Path.GetTempPath(), "eolent-erp-sample-files") }));
+    modules.AddModule(new CrmModule());
 });
 builder.Services.AddEolentTenancy();
 builder.Services.AddEolentAuthorization();
@@ -73,6 +80,9 @@ builder.Services.AddSingleton(Purchasing.Flow());
 builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IModuleModel, PurchasingModel>());
 builder.Services.AddScoped<IEventSubscriber, Purchasing.OutcomeSubscriber>();
 builder.Services.AddHostedService(provider => new PurchasingSeeder(provider));
+// The sales part: the subscriber that makes the draft invoice of a won deal, and the seller, leads and deals of the story (after the identity module's own seed).
+builder.Services.AddScoped<IEventSubscriber, Sales.WonDealInvoicer>();
+builder.Services.AddHostedService(provider => new SalesSeeder(provider));
 builder.Services.AddEolentTestAuthentication(issuer);
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173").AllowAnyHeader().AllowAnyMethod().WithExposedHeaders("ETag", "Location", "Retry-After")));
 
@@ -98,6 +108,7 @@ app.MapEolentApprovals();
 app.MapPurchasing();
 app.MapEolentParties();
 app.MapEolentInvoicing();
+app.MapEolentCrm();
 app.MapEolentOpenApi(options => options.Title = "Eolent sales invoicing sample");
 
 // `dotnet run -- --manifests=check` fails when the manifest of a module lists other operations than its endpoints declare (the modules of this host keep their manifests in their own projects).

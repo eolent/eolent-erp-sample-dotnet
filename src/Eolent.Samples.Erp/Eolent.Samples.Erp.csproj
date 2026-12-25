@@ -8,6 +8,8 @@
   <ItemGroup>
     <PackageReference Include="Eolent.Approvals" />
     <PackageReference Include="Eolent.Audit" />
+    <PackageReference Include="Eolent.Crm" />
+    <PackageReference Include="Eolent.Files" />
     <PackageReference Include="Eolent.Invoicing" />
     <PackageReference Include="Eolent.Jobs" />
     <PackageReference Include="Eolent.Kernel.AspNetCore" />

@@ -20,7 +20,7 @@ namespace Eolent.Samples.Erp;
 /// <para>
 /// This is a sample-level handler and says so: Invoicing's Contracts offer lookups only, no operation that creates a draft, so the handler uses Invoicing's application service, which the released package ships.
 /// A Contracts operation for it would replace the call without changing the rest. The draft is not confirmed (a number is taken and the invoice is final at confirmation, so a person does that), the invoice is only made
-/// when there is a seller and a tax rate, a company on the deal, a value, and a currency that is the seller's default one, and a deal that names an invoice already is never invoiced again.
+/// when there is a seller and a standard tax rate, a company on the deal, a value, and a currency that is the seller's default one (a deal with no currency gets none), and a deal that names an invoice already is never invoiced again (two deliveries of the same event at the very same moment are not guarded against: that needs a unique claim in the database).
 /// </para>
 /// </summary>
 internal static partial class Sales
@@ -64,9 +64,9 @@ internal static partial class Sales
 
             var seller = (await sellers.ListAsync(false, cancellationToken)).OrderBy(static s => s.CreatedAt).FirstOrDefault();
             var rates = await taxRates.ListAsync(false, cancellationToken);
-            var rate = rates.FirstOrDefault(static r => r.IsStandard) ?? (rates.Count > 0 ? rates[0] : null);
+            var rate = rates.FirstOrDefault(static r => r.IsStandard);
             if (opportunity.CompanyId is not { } customer || opportunity.Value is not > 0 || seller is null || rate is null
-                || (opportunity.Currency is { } currency && currency != seller.DefaultCurrency))
+                || opportunity.Currency != seller.DefaultCurrency)
             {
                 LogNoInvoice(logger, opportunity.Id);
                 return;
@@ -80,7 +80,7 @@ internal static partial class Sales
             await opportunities.ReplaceDocumentsAsync(opportunity, documents, cancellationToken);
         }
 
-        [LoggerMessage(Level = LogLevel.Information, Message = "The won deal {OpportunityId} gets no invoice: it needs a company, a value in the seller's currency, a seller and a tax rate.")]
+        [LoggerMessage(Level = LogLevel.Information, Message = "The won deal {OpportunityId} gets no invoice: it needs a company, a value in the seller's currency, a seller and a standard tax rate.")]
         private static partial void LogNoInvoice(ILogger logger, Guid opportunityId);
     }
 }

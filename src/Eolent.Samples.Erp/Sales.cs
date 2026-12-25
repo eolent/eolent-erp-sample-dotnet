@@ -75,6 +75,9 @@ internal static partial class Sales
             var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
             var invoice = await invoices.CreateAsync(new CreateInvoice(seller.Id, customer, today), cancellationToken);
             await invoices.AddLineAsync(invoice, new CreateLine(rate.Id, opportunity.Name, 1, opportunity.Value), cancellationToken);
+            // Read again just before the save: the invoice took a moment, and the deal may have been edited meanwhile (its save checks the version).
+            opportunity = await opportunities.GetRequiredAsync(opportunity.Id, cancellationToken);
+            view = await opportunities.ViewAsync(opportunity, cancellationToken);
             var documents = view.Documents.Select(static d => new DocumentInput(d.Module, d.EntityType, d.EntityId, d.Title)).ToList();
             documents.Add(new DocumentInput(DocumentModule, DocumentEntityType, invoice.Id.ToString(), "Invoice for " + opportunity.Name));
             await opportunities.ReplaceDocumentsAsync(opportunity, documents, cancellationToken);

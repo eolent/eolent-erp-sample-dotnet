@@ -39,7 +39,7 @@ r=$(call tenant_a GET /api/v1/crm/pipelines); [[ $(status "$r") == 200 ]] || fai
 proposal=$(echo "$r" | field "[s['id'] for s in d['items'][0]['stages'] if s['name'] == 'proposal'][0]")
 won=$(echo "$r" | field "[s['id'] for s in d['items'][0]['stages'] if s['kind'] == 'won'][0]")
 open_stage=$(echo "$r" | field "[s['id'] for s in d['items'][0]['stages'] if s['name'] == 'negotiation'][0]")
-r=$(call tenant_a POST "/api/v1/crm/leads/$lead/actions/convert" '{"company":{},"opportunity":{"name":"Semaphore '$RUN': licence","stageId":"'$proposal'","value":90000,"currency":"CZK"}}' "\"$etag\""); [[ $(status "$r") == 200 ]] || fail "convert: $r"
+r=$(call tenant_a POST "/api/v1/crm/leads/$lead/actions/convert" '{"person":{"confirmDistinct":true},"company":{},"opportunity":{"name":"Semaphore '$RUN': licence","stageId":"'$proposal'","value":90000,"currency":"CZK"}}' "\"$etag\""); [[ $(status "$r") == 200 ]] || fail "convert: $r"
 [[ "$(echo "$r" | field "d['status']")" == "converted" ]] || fail "the lead is not converted: $r"
 company=$(echo "$r" | field "d['convertedCompanyId']"); person=$(echo "$r" | field "d['convertedPersonId']"); deal=$(echo "$r" | field "d['convertedOpportunityId']")
 r=$(call tenant_a GET "/api/v1/companies/$company"); [[ $(status "$r") == 200 ]] || fail "the company is in Parties: $r"
@@ -69,7 +69,8 @@ etag=$(call tenant_a GET "/api/v1/crm/opportunities/$deal" | field "d['version']
 r=$(call tenant_a POST "/api/v1/crm/opportunities/$deal/actions/set-stage" '{"stageId":"'$open_stage'"}' "\"$etag\""); [[ $(status "$r") =~ ^(200|204)$ ]] || fail "reopen: $r"
 etag=$(call tenant_a GET "/api/v1/crm/opportunities/$deal" | field "d['version']")
 r=$(call tenant_a POST "/api/v1/crm/opportunities/$deal/actions/set-stage" '{"stageId":"'$won'"}' "\"$etag\""); [[ $(status "$r") =~ ^(200|204)$ ]] || fail "win again: $r"
-sleep 6
+# The event of the second win is delivered within the outbox's poll interval (a few seconds); the wait is a time, not a signal, so this step can only fail when the handler is wrong, never prove it right alone: the handler's check is read in Sales.cs.
+sleep 8
 r=$(call tenant_a GET "/api/v1/crm/opportunities/$deal")
 [[ "$(echo "$r" | field "len([x for x in d['documents'] if x['module'] == 'invoicing'])")" == "1" ]] || fail "winning again must not make a second invoice: $r"
 r=$(call tenant_a GET "/api/v1/invoices?limit=100"); [[ $(status "$r") == 200 ]] || fail "invoices: $r"

@@ -22,6 +22,9 @@ namespace Eolent.Samples.Erp;
 /// </summary>
 internal sealed class SalesSeeder(IServiceProvider services) : IHostedService
 {
+    // The seller's currency and the currency of the seeded deals: one value, because a deal in another currency than the seller's gets no invoice (Sales.cs).
+    private const string Currency = "CZK";
+
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         var tenantId = ConformanceFixture.TenantA;
@@ -33,7 +36,7 @@ internal sealed class SalesSeeder(IServiceProvider services) : IHostedService
         await EnsureSellerAsync(provider, cancellationToken);
         var pipelines = provider.GetRequiredService<PipelineService>();
         await pipelines.EnsureInstalledAsync(cancellationToken);
-        var sales = (await pipelines.ListAsync(false, cancellationToken))[0];
+        var sales = (await pipelines.ListAsync(false, cancellationToken)).Single(static p => p.Pipeline.Name == "sales");
         var stages = sales.Stages.ToList();
         Guid Stage(string name) => stages.Find(s => s.Name == name)!.Id;
         var won = stages.Find(static s => s.Kind == StageKinds.Won)!.Id;
@@ -79,7 +82,7 @@ internal sealed class SalesSeeder(IServiceProvider services) : IHostedService
     private static async Task<Lead> ConvertAsync(LeadConversionService conversion, Lead lead, string deal, Guid stage, decimal value, Guid pipeline, CancellationToken cancellationToken)
         => lead.Status == LeadStatuses.Converted
             ? lead
-            : await conversion.ConvertAsync(lead, new ConvertLead(Company: new ConvertCompanyInput(), Opportunity: new ConvertOpportunityInput(deal, pipeline, stage, value, "CZK")), cancellationToken);
+            : await conversion.ConvertAsync(lead, new ConvertLead(Company: new ConvertCompanyInput(), Opportunity: new ConvertOpportunityInput(deal, pipeline, stage, value, Currency)), cancellationToken);
 
     // The seller is a company of Parties with a seller's record, a number series and the standard tax rate; each step looks first.
     private static async Task EnsureSellerAsync(IServiceProvider provider, CancellationToken cancellationToken)
@@ -97,7 +100,7 @@ internal sealed class SalesSeeder(IServiceProvider services) : IHostedService
         }
 
         var company = await provider.GetRequiredService<IPartyWriter>().CreateCompanyAsync(Guid.NewGuid(), new NewCompany("Alpha Trading s.r.o.", "legalEntity", "12345678", "CZ12345678", "CZ"), cancellationToken);
-        var seller = await sellers.CreateAsync(new CreateSeller(company.Id, "CZK", DefaultPaymentTermDays: 14), cancellationToken);
+        var seller = await sellers.CreateAsync(new CreateSeller(company.Id, Currency, DefaultPaymentTermDays: 14), cancellationToken);
         await sellers.AddSeriesAsync(seller, new CreateSeries("{yyyy}{counter:0000}", 1), cancellationToken);
     }
 
